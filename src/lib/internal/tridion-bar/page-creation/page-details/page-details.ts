@@ -39,6 +39,14 @@ export class PageDetails implements OnInit, OnDestroy {
         this.stepperService.setPrevLabel("Previous");
         this.stepperService.canPrev.set(true);
 
+        // Load clonable component target folders (SiteEdit app data) of the selected page type
+        const pageTypeId = this.pageCreationService.selectedPageType()?.pageId;
+        if (pageTypeId) {
+            this.pageCreationService.getFolderLocation(pageTypeId)
+                .pipe(takeUntil(this.destroy$))
+                .subscribe();
+        }
+
         this.pageDetailsForm = this.formBuilder.group({
             name: ["", [Validators.required]],
             filename: ["", [Validators.required]],

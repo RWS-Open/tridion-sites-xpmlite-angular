@@ -99,3 +99,23 @@ export interface MappedPageType {
     pageTemplate: PageTemplate;
     publicationId: string;
 }
+
+export interface Appdata {
+  $type:              string;
+  ApplicationId:      string;
+  Data:               Data;
+  IsInherited:        boolean;
+  OwningRepositoryId: string;
+  TypeId:             string;
+}
+
+export interface Data {
+  $type:  string;
+  $value: string;
+}
+
+export interface SiteEditComponentConfig {
+    componentHref: string | null;
+    clone: boolean;
+    targetLocationHref: string | null;
+}
