@@ -24,7 +24,14 @@
 6. **Add default components:**
     - Switch to the **Design** tab to add any pre-configured components that should appear on pages created from this page type.
 
-7. **Save:**
+7. **Page Type Settings:**
+	- If components need to be created or cloned in a custom folder, configure the following under the Page Type Settings tab: 
+		
+		- Select Include a Component Presentation that contains a copy of the Component.
+
+		- Under Create a copy of the Component in the following Folder, browse and select the destination folder where the component should be saved.
+
+8. **Save:**
     - Click Save and Close
   
   ---
@@ -42,10 +49,10 @@
 
 3. **Install the Beta package**:
 
-    - Install the [Beta Version](https://www.npmjs.com/package/headless-xpm-angular/v/1.0.3-beta.3) of the Package for Page Creation feature.
+    - Install the [Beta Version](https://www.npmjs.com/package/headless-xpm-angular/v/1.0.3-beta.4) of the Package for Page Creation feature.
 
     ```bash
-      npm i headless-xpm-angular@1.0.3-beta.3
+      npm i headless-xpm-angular@1.0.3-beta.4
     ```
 
 4. **Update environment Variables:**

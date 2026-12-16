@@ -1,9 +1,10 @@
 import { Component, computed, effect, ElementRef, inject, OnDestroy, OnInit, signal, ViewChild } from "@angular/core";
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from "@angular/forms";
-import { catchError, debounceTime, of, Subject, takeUntil, tap } from "rxjs";
+import { catchError, debounceTime, of, Subject, switchMap, takeUntil } from "rxjs";
 import { HeadlessXpmPageCreationService } from "../../../state/headless-xpm-page-creation.service";
 import { StepperService } from "../../../state/headless-xpm-stepper.service";
 import { SelectedStructureGroup } from "../page-types/page-types.model";
+import { FolderItem } from "./page-details.model";
 
 @Component({
     selector: "app-page-details",
@@ -37,6 +38,14 @@ export class PageDetails implements OnInit, OnDestroy {
         this.stepperService.setNextLabel("Show Page Info");
         this.stepperService.setPrevLabel("Previous");
         this.stepperService.canPrev.set(true);
+
+        // Load clonable component target folders (SiteEdit app data) of the selected page type
+        const pageTypeId = this.pageCreationService.selectedPageType()?.pageId;
+        if (pageTypeId) {
+            this.pageCreationService.getFolderLocation(pageTypeId)
+                .pipe(takeUntil(this.destroy$))
+                .subscribe();
+        }
 
         this.pageDetailsForm = this.formBuilder.group({
             name: ["", [Validators.required]],
@@ -87,11 +96,13 @@ export class PageDetails implements OnInit, OnDestroy {
         this.stepperService.setPrevLabel("Previous");
     }
 
-    private validateAndProceed() {
+    private validateAndProceed():void {
         if (this.pageDetailsForm.invalid) {
             this.pageDetailsForm.markAllAsTouched();
             return;
         }
+
+        const selectedFolderId = this.selectedStrGroup()?.Id as string;
 
         this.stepperService.isLoading.set(true);
         this.backendGeneralError.set(null);
@@ -100,7 +111,7 @@ export class PageDetails implements OnInit, OnDestroy {
         const enteredName = formValues.name.trim().toLowerCase();
         const enteredFileName = formValues.filename.trim().toLowerCase();
 
-        this.pageCreationService.geteFolderItems(this.selectedStrGroup()?.Id as string).pipe(
+        this.pageCreationService.geteFolderItems(selectedFolderId).pipe(
             takeUntil(this.destroy$),
             catchError((err) => {
                 this.handleBackendErrors(err);
@@ -108,12 +119,12 @@ export class PageDetails implements OnInit, OnDestroy {
                 return of(null);
             })
         )
-            .subscribe((response: Record<string, unknown>[]) => {
+            .subscribe((response: FolderItem[] | null) => {
                 this.stepperService.isLoading.set(false);
 
                 if (!response) return;
-                const nameExists = response.some((item) => item["Title"] === enteredName);
-                const fileNameExists = response.some((item) => item["FileName"] === enteredFileName);
+                const nameExists = response.some((item) => item.Title === enteredName);
+                const fileNameExists = response.some((item) => item.FileName === enteredFileName);
 
                 const nameControl = this.pageDetailsForm.get('name');
                 const fileControl = this.pageDetailsForm.get('filename');
@@ -129,9 +140,9 @@ export class PageDetails implements OnInit, OnDestroy {
                 }
 
                 this.stepperService.isLoading.set(true);
-                const selectedFolderId = this.selectedStrGroup()?.Id as string;
+                
                 this.pageCreationService.getDefaultPageModel(selectedFolderId).pipe(
-                    tap(() => this.pageCreationService.updateSelectedPageData()),
+                    switchMap(() => this.pageCreationService.updateSelectedPageData()),
                     takeUntil(this.destroy$)
                 ).subscribe({
                     next: () => {
